@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вариант 09 — Динамический коэффициент (СП 35.13330.2011)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --err-bg: #fee2e2;
+      --err-border: #dc2626;
+      --err-text: #7f1d1d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 18px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .unit {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .field-error {
+      color: var(--err-text);
+      font-size: 13px;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-calc {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-calc:hover { background: var(--primary-hover); }
+
+    .btn-save {
+      background: #0f766e;
+      color: #fff;
+    }
+
+    .btn-save:hover { background: #115e59; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .metric .m-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric .m-val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .conclusion {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+    }
+
+    .conclusion.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .conclusion.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Инженерный помощник — Вариант 09: Динамический коэффициент</h1>
+      <p>Норматив: СП 35.13330.2011 «Мосты и трубы», п. 6.22. Защита от неверного применения формул к опорам/фундаментам и некорректных вводов.</p>
+    </header>
+
+    <div class="grid">
+      <!-- БЛОК 1: ИСХОДНЫЕ ДАННЫЕ -->
+      <section class="card">
+        <h2>1. Исходные данные</h2>
+
+        <div class="field">
+          <label for="elementType">Тип конструктивного элемента <span class="unit">(выбор из СП)</span></label>
+          <select id="elementType">
+            <option value="rb_beam">Железобетонное пролётное строение (расчёт по СП 35, п. 6.22)</option>
+            <option value="steel_beam">Стальное / сталежелезобетонное пролётное строение (расчёт по СП 35, п. 6.22)</option>
+            <option value="foundation">Опора / фундамент / основание (ловушка: 1 + μ = 1.0)</option>
+          </select>
+          <div id="err-element" class="field-error"></div>
+        </div>
+
+        <div class="field">
+          <label for="spanLength">Длина загружения / линии влияния λ <span class="unit">(м)</span></label>
+          <input id="spanLength" type="text" placeholder="Например: 24.0" />
+          <div id="err-span" class="field-error"></div>
+        </div>
+
+        <div class="field">
+          <label for="staticLoad">Неучтённое динамикой усилие от подвижной нагрузки <span class="unit">(кН)</span></label>
+          <input id="staticLoad" type="text" placeholder="Например: 250.0" />
+          <div id="err-load" class="field-error"></div>
+        </div>
+
+        <div class="field">
+          <label for="muCoef">Динамическая добавка μ <span class="unit">(доля ед., необязательно — если пусто, считается по модели СП)</span></label>
+          <input id="muCoef" type="text" placeholder="Например: 0.25 или оставьте пустым" />
+          <div id="err-mu" class="field-error"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-calc" id="calcBtn">Рассчитать</button>
+          <button type="button" class="btn-save" id="saveBtn">Сохранить в Google Sheets</button>
+        </div>
+        <div id="saveStatus" class="status-msg"></div>
+      </section>
+
+      <!-- БЛОК 2: РЕЗУЛЬТАТЫ И ЗАКЛЮЧЕНИЕ -->
+      <section class="card">
+        <h2>2. Результаты и заключение</h2>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="m-label">Добавка μ</div>
+            <div class="m-val" id="resMu">—</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">Коэффициент (1 + μ)</div>
+            <div class="m-val" id="resCoef">—</div>
+          </div>
+          <div class="metric">
+            <div class="m-label">Усилие с динамикой, кН</div>
+            <div class="m-val" id="resForce">—</div>
+          </div>
+        </div>
+
+        <div id="conclusionBox" class="conclusion">
+          <strong>Инженерное заключение:</strong> введите исходные данные и нажмите «Рассчитать».
+        </div>
+
+        <p class="note">
+          Учебная расчётная модель для пролётных строений: для ЖБ балок μ = 15 / (32 + λ) (ограничение ≥ 0.05), для стальных/сталежелезобетонных μ = 12 / (28 + λ) (ограничение ≥ 0.05). Для опор и фундаментов динамический коэффициент к подвижной нагрузке принимается 1.00 (μ = 0). При необходимости точного значения по конкретной таблице СП 35.13330.2011 п. 6.22 введите μ вручную.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxBPkjQvKQnjSDU9gHjyTTWmKIP0qiG2lRbyrtlj6a9aUIRDwCMgX-z3JayC219yIo6yg/exec';
+    const VARIANT_ID = 'Вариант 09';
+    const TOOL_NAME = 'Динамический коэффициент (СП 35.13330.2011, п. 6.22)';
+
+    let lastCalculation = null;
+
+    // Безопасный парсинг положительного числа с поддержкой запятой и точки
+    function parsePositiveNumber(rawValue) {
+      if (typeof rawValue !== 'string') return NaN;
+      const cleaned = rawValue.trim().replace(',', '.');
+      if (cleaned === '' || !/^[+-]?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      return Number(cleaned);
+    }
+
+    function clearErrors() {
+      ['err-element', 'err-span', 'err-load', 'err-mu'].forEach(id => {
+        document.getElementById(id).textContent = '';
+      });
+    }
+
+    function setConclusion(type, title, text) {
+      const box = document.getElementById('conclusionBox');
+      box.className = 'conclusion' + (type ? ' ' + type : '');
+      box.innerHTML = `<strong>${title}:</strong> ${text}`;
+    }
+
+    function calculate() {
+      clearErrors();
+      lastCalculation = null;
+
+      const elementType = document.getElementById('elementType').value;
+      const spanRaw = document.getElementById('spanLength').value;
+      const loadRaw = document.getElementById('staticLoad').value;
+      const muRaw = document.getElementById('muCoef').value;
+
+      const lambda = parsePositiveNumber(spanRaw);
+      const baseLoad = parsePositiveNumber(loadRaw);
+
+      let hasValidationError = false;
+
+      // Проверка длины загружения / линии влияния λ
+      if (spanRaw.trim() === '') {
+        document.getElementById('err-span').textContent = 'Ошибка: заполните длину λ (м).';
+        hasValidationError = true;
+      } else if (Number.isNaN(lambda)) {
+        document.getElementById('err-span').textContent = 'Ошибка: введите корректное число (не текст).';
+        hasValidationError = true;
+      } else if (lambda <= 0) {
+        document.getElementById('err-span').textContent = 'Ошибка: длина λ должна быть больше 0 м.';
+        hasValidationError = true;
+      } else if (lambda > 500) {
+        document.getElementById('err-span').textContent = 'Ошибка: длина λ превышает 500 м (проверьте единицы измерения).';
+        hasValidationError = true;
+      }
+
+      // Проверка базового усилия
+      if (loadRaw.trim() === '') {
+        document.getElementById('err-load').textContent = 'Ошибка: заполните усилие (кН).';
+        hasValidationError = true;
+      } else if (Number.isNaN(baseLoad)) {
+        document.getElementById('err-load').textContent = 'Ошибка: введите корректное число (не текст).';
+        hasValidationError = true;
+      } else if (baseLoad <= 0) {
+        document.getElementById('err-load').textContent = 'Ошибка: усилие должно быть больше 0 кН.';
+        hasValidationError = true;
+      } else if (baseLoad > 1000000) {
+        document.getElementById('err-load').textContent = 'Ошибка: слишком большое значение усилия (проверьте единицы измерения).';
+        hasValidationError = true;
+      }
+
+      // Проверка ручного μ (если заполнено)
+      let manualMu = null;
+      if (muRaw.trim() !== '') {
+        manualMu = parsePositiveNumber(muRaw);
+        if (Number.isNaN(manualMu) || manualMu < 0 || manualMu > 2) {
+          document.getElementById('err-mu').textContent = 'Ошибка: μ должно быть числом в диапазоне от 0 до 2.';
+          hasValidationError = true;
+        }
+      }
+
+      if (hasValidationError) {
+        document.getElementById('resMu').textContent = '—';
+        document.getElementById('resCoef').textContent = '—';
+        document.getElementById('resForce').textContent = '—';
+        setConclusion('err', 'Расчёт заблокирован', 'Исправьте ошибки в полях исходных данных.');
+        return null;
+      }
+
+      // Граничная ловушка Варианта 09: нельзя применять формулу балочного пролёта к опорам/фундаментам
+      if (elementType === 'foundation') {
+        const dynForce = baseLoad * 1.0;
+        document.getElementById('resMu').textContent = '0.000';
+        document.getElementById('resCoef').textContent = '1.000';
+        document.getElementById('resForce').textContent = dynForce.toFixed(2);
+
+        const warningText = 'Сработала граничная ловушка: для опор/фундаментов/грунтов динамический коэффициент к подвижной нагрузке принимается 1.00 (μ = 0), формула пролётного строения не применяется.';
+        setConclusion('err', 'Требуется проверка типа элемента (1 + μ = 1.00)', warningText);
+
+        lastCalculation = {
+          inputs: { elementType: 'Опора / фундамент / основание', lambda_m: lambda, staticLoad_kN: baseLoad, manualMu },
+          results: { mu: 0, dynamicFactor: 1, dynamicLoad_kN: Number(dynForce.toFixed(2)) },
+          conclusion: 'Принято 1 + μ = 1.00 для опоры/фундамента',
+          warnings: warningText
+        };
+        return lastCalculation;
+      }
+
+      // Расчёт μ для пролётного строения
+      let mu;
+      let elementLabel;
+      if (manualMu !== null) {
+        mu = manualMu;
+        elementLabel = elementType === 'rb_beam' ? 'Железобетонное пролётное строение (ручной μ)' : 'Стальное/ст.-ж/б пролётное строение (ручной μ)';
+      } else if (elementType === 'rb_beam') {
+        mu = Math.max(0.05, 15 / (32 + lambda));
+        elementLabel = 'Железобетонное пролётное строение';
+      } else {
+        mu = Math.max(0.05, 12 / (28 + lambda));
+        elementLabel = 'Стальное / сталежелезобетонное пролётное строение';
+      }
+
+      const dynamicFactor = 1 + mu;
+      const dynamicLoad = baseLoad * dynamicFactor;
+
+      document.getElementById('resMu').textContent = mu.toFixed(3);
+      document.getElementById('resCoef').textContent = dynamicFactor.toFixed(3);
+      document.getElementById('resForce').textContent = dynamicLoad.toFixed(2);
+
+      const okText = `Для элемента «${elementLabel}» при λ = ${lambda} м получен коэффициент 1 + μ = ${dynamicFactor.toFixed(3)} (μ = ${mu.toFixed(3)}). Расчётное усилие с учётом динамики: ${dynamicLoad.toFixed(2)} кН.`;
+      setConclusion('ok', 'Расчёт выполнен корректно (СП 35.13330.2011, п. 6.22)', okText);
+
+      lastCalculation = {
+        inputs: { elementType: elementLabel, lambda_m: lambda, staticLoad_kN: baseLoad, manualMu },
+        results: {
+          mu: Number(mu.toFixed(3)),
+          dynamicFactor: Number(dynamicFactor.toFixed(3)),
+          dynamicLoad_kN: Number(dynamicLoad.toFixed(2))
+        },
+        conclusion: `Расчёт выполнен: 1 + μ = ${dynamicFactor.toFixed(3)}, усилие ${dynamicLoad.toFixed(2)} кН`,
+        warnings: 'Нет'
+      };
+      return lastCalculation;
+    }
+
+    async function saveToGoogleSheets() {
+      const statusEl = document.getElementById('saveStatus');
+      const calc = lastCalculation || calculate();
+      if (!calc) {
+        statusEl.textContent = 'Нельзя сохранить: исправьте ошибки ввода.';
+        return;
+      }
+
+      statusEl.textContent = 'Отправка данных в Google Таблицу...';
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            variant: VARIANT_ID,
+            toolName: TOOL_NAME,
+            inputs: calc.inputs,
+            results: calc.results,
+            conclusion: calc.conclusion,
+            warnings: calc.warnings
+          })
+        });
+        statusEl.textContent = 'Запрос отправлен. Проверьте строку в Google Таблице.';
+      } catch (err) {
+        statusEl.textContent = 'Ошибка отправки: ' + err.message;
+      }
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('saveBtn').addEventListener('click', saveToGoogleSheets);
+  </script>
+</body>
+</html>
